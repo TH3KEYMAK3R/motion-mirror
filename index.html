@@ -13,8 +13,8 @@ h1{font-size:2rem;margin:0 0 8px;font-weight:800}
 .stage{position:relative;background:#000;border-radius:20px;overflow:hidden;height:62vh}
 video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .mirror{transform:scaleX(-1)}
-#pair{display:none;grid-template-columns:1fr 1fr;gap:8px}
-#pair .stage{height:52vh}
+#pair{display:none;gap:8px}
+#pair .stage{height:36vh}
 #count{position:absolute;inset:0;display:grid;place-items:center;font-size:8rem;font-weight:800;text-shadow:0 4px 20px #000}
 #msg{min-height:3em;margin:10px 4px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -26,7 +26,7 @@ button:disabled{opacity:.4}
 </head>
 <body>
 <h1>Motion Mirror</h1>
-<div id="live" class="stage"><video id="cam" playsinline muted></video><canvas id="over"></canvas><div id="count"></div></div>
+<div id="live" class="stage"><video id="cam" playsinline muted></video><canvas id="over"></canvas><canvas id="crowd"></canvas><div id="count"></div></div>
 <div id="pair">
   <div class="stage"><video id="vid" playsinline muted></video></div>
   <div class="stage"><canvas id="av"></canvas><canvas id="skel" hidden></canvas></div>
@@ -34,6 +34,8 @@ button:disabled{opacity:.4}
 <p id="msg" aria-live="polite">Prop your phone upright, then start the camera.</p>
 <div id="trimrow" hidden>End of dance: <span id="endlabel"></span><input id="trim" type="range" min="1000" step="100" style="width:100%;height:36px"></div>
 <div class="row">
+  <button id="who">Avatar: monkey</button>
+  <button id="crew">Dancers each side: 2</button>
   <button id="start" class="main">Start camera</button>
   <button id="flip">Use back camera</button>
   <button id="rec" class="main" hidden>Record</button>
@@ -49,7 +51,7 @@ const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32],[15,19],[16,20]];
 let tracker,stream,facing='user',state='idle',frames=[],t0=0,recorder,chunks=[],routine=null,videoURL=null,raf,lastVideoTime=-1;
 const say=t=>$('msg').textContent=t;
-const show=(ids)=>['start','flip','rec','play','again','save','view','trimrow'].forEach(i=>$(i).hidden=!ids.includes(i));
+const show=(ids)=>['start','flip','rec','play','again','save','view','trimrow','who','crew'].forEach(i=>$(i).hidden=!ids.includes(i));
 
 function draw(canvas,pts,w,h){
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -86,7 +88,8 @@ async function startCamera(){
 function toCamera(){
   cancelAnimationFrame(raf);$('vid').pause();state='live';
   $('live').hidden=false;$('pair').style.display='none';
-  show(['flip','rec']);loop();
+  show(['flip','rec','who','crew']);loop();
+  (async()=>{liveAvatar??=await makeAvatar($('crowd'))})().catch(()=>say('The avatars could not load.'));
 }
 function loop(){
   const v=$('cam');
@@ -96,6 +99,7 @@ function loop(){
     const pts=pack(r.landmarks[0]);
     draw($('over'),pts,v.videoWidth,v.videoHeight);
     const full=pts&&[0,11,12,23,24,25,26,27,28,31,32].every(i=>pts[i][3]>.65&&inside(pts[i],.02));
+    liveAvatar?.draw({p:pts,world:pack(r.worldLandmarks[0])},{width:v.videoWidth,height:v.videoHeight,mirrored:facing==='user'},true);
     if(state==='rec'){
       frames.push({t:Math.round(now-t0),p:pts,world:pack(r.worldLandmarks[0])});
       say(`Recording ${((now-t0)/1000).toFixed(1)}s. ${full?'Full body tracked.':'Part of you is hidden.'}`);
@@ -126,18 +130,16 @@ function open(r){
   $('vid').parentElement.hidden=!videoURL;
   $('vid').src=videoURL||'';
   for(const e of[$('vid'),$('skel')])e.classList.toggle('mirror',r.mirrored);
-  show(['play','save','view','trimrow',...(stream?['again']:['start'])]);
+  show(['who','crew','play','save','view','trimrow',...(stream?['again']:['start'])]);
   r.trimEnd??=r.duration;
   $('trim').max=r.duration;$('trim').value=r.trimEnd;$('endlabel').textContent=(r.trimEnd/1000).toFixed(1)+'s';
   replay();
-  loadAvatar().catch(()=>{$('av').hidden=true;$('skel').hidden=false;say('The 3D avatar could not load. Showing the skeleton.')});
+  (async()=>{avatar??=await makeAvatar($('av'))})().catch(()=>{$('av').hidden=true;$('skel').hidden=false;say('The 3D avatar could not load. Showing the skeleton.')});
 }
-let avatar;
-async function loadAvatar(){
-  if(avatar)return;
+let avatar,liveAvatar,monkey=true,side=2;
+async function makeAvatar(canvas){
   const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-  if(avatar)return;
-  const renderer=new T.WebGLRenderer({canvas:$('av'),antialias:true,alpha:true});
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,20),body=new T.Group();
   cam.position.set(0,1,4.2);cam.lookAt(0,.9,0);
@@ -154,12 +156,27 @@ async function loadAvatar(){
   const head=new T.Group();
   const ball=(r,m,x,y,z)=>{const b=new T.Mesh(new T.SphereGeometry(r,24,18),m);b.position.set(x,y,z);head.add(b)};
   ball(.12,skin,0,0,0);ball(.125,hair,0,.035,-.025);ball(.016,hair,-.04,.005,.115);ball(.016,hair,.04,.005,.115);
+  const human=new T.Group();human.add(...head.children);head.add(human);
+  const ape=new T.Group();head.add(ape);
+  const fur=mat(0x7a4522),face=mat(0xf0c08c),black=mat(0x111111),red=mat(0xe8322d),hoodie=mat(0x18b8a6),shorts=mat(0xffc933);
+  const part=(g,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);ape.add(o);return o};
+  const orb=new T.SphereGeometry(1,24,18);
+  part(orb,fur,0,.04,0,.17,.17,.16);part(orb,face,0,-.025,.11,.125,.095,.09);
+  for(const x of[-1,1]){part(orb,fur,x*.19,.05,0,.075,.085,.035);part(orb,face,x*.195,.05,.028,.045,.055,.015);
+    part(new T.BoxGeometry(.11,.065,.025),black,x*.065,.075,.165)} // shades
+  part(new T.BoxGeometry(.04,.015,.02),black,0,.09,.17);part(orb,black,0,-.055,.198,.055,.01,.01);
+  part(new T.SphereGeometry(.178,24,12,0,7,0,1.25),red,0,.06,-.005);part(new T.BoxGeometry(.18,.025,.13),red,0,.14,-.2); // backwards cap
   body.add(head);
+  const tail=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0,0,-.1],[0,-.18,-.3],[.18,-.12,-.42],[.3,.1,-.38],[.2,.2,-.34]].map(a=>new T.Vector3(...a))),32,.03,8),fur);
+  body.add(tail);
+  const copies=Array.from({length:6},()=>{const c=body.clone();scene.add(c);return c});
+  const sync=(a,b)=>{b.position.copy(a.position);b.quaternion.copy(a.quaternion);b.visible=a.visible;if(a.isMesh)b.material=a.material;a.children.forEach((c,i)=>sync(c,b.children[i]))};
+  const humanMats=bones.map(b=>b[4]),apeMats=bones.map(([c])=>/^(chest|sh|el)/.test(c)?hoodie:/^(hp|kn)/.test(c)?shorts:/^to/.test(c)?red:fur);
   const dirs={};let last=null,shift=0;
   const up=new T.Vector3(0,1,0);
-  avatar={reset(){for(const k in dirs)delete dirs[k];last=null;shift=0},
-  draw(f,r){
-    const c=$('av'),w=c.clientWidth,h=c.clientHeight;
+  return{reset(){for(const k in dirs)delete dirs[k];last=null;shift=0},
+  draw(f,r,live){
+    const c=canvas,w=c.clientWidth,h=c.clientHeight;
     if(!w||!h)return;
     if(last!==w+'x'+h){renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();last=w+'x'+h}
     if(f?.world&&f.p){
@@ -188,6 +205,17 @@ async function loadAvatar(){
     head.visible=!!pos.head;if(pos.head)head.position.copy(pos.head);
     const low=Math.min(...Object.values(pos).map(p=>p.y));
     body.position.set(shift,.06-low,0);
+    meshes.forEach((x,i)=>x.material=(monkey?apeMats:humanMats)[i]);
+    human.visible=!monkey;ape.visible=monkey;tail.visible=monkey&&!!pos.chest;
+    const shown=!!pos.chest;
+    body.visible=shown&&!live;
+    copies.forEach((o,i)=>{
+      const k=Math.floor(i/2)+1,dir=i%2?1:-1;
+      sync(body,o);o.visible=shown&&k<=side;
+      o.position.set(shift+dir*k*.75,body.position.y,-k*.2);
+    });
+    floor.visible=!live;floor.scale.setScalar(1+side*.7);
+    cam.position.set(0,1,Math.max(4.2,(side*.75+.55)/(.315*cam.aspect)));cam.lookAt(0,.9,0);
     renderer.render(scene,cam);
   }};
 }
@@ -213,6 +241,8 @@ $('start').onclick=startCamera;
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';$('flip').textContent=facing==='user'?'Use back camera':'Use front camera';if(stream){cancelAnimationFrame(raf);startCamera()}};
 $('rec').onclick=record;
 $('play').onclick=replay;
+$('who').onclick=()=>{monkey=!monkey;$('who').textContent='Avatar: '+(monkey?'monkey':'human');if(state==='done')replay()};
+$('crew').onclick=()=>{side={2:3,3:0,0:2}[side];$('crew').textContent='Dancers each side: '+side;if(state==='done')replay()};
 $('trim').oninput=e=>{routine.trimEnd=+e.target.value;$('endlabel').textContent=(routine.trimEnd/1000).toFixed(1)+'s'};
 $('trim').onchange=replay;
 $('view').onclick=()=>{const s=$('skel').hidden;$('skel').hidden=!s;$('av').hidden=s;$('view').textContent=s?'Show avatar':'Show skeleton'};
