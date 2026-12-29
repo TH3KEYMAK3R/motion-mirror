@@ -66,7 +66,7 @@ async function startCamera(){
     if(!navigator.mediaDevices)throw new Error('The camera needs an https:// address.');
     stream?.getTracks().forEach(t=>t.stop());
     say('Asking for the camera…');
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:720},height:{ideal:1280}},audio:false});
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
     $('cam').srcObject=stream;await $('cam').play();
     for(const e of[$('cam'),$('over')])e.classList.toggle('mirror',facing==='user');
     if(!tracker){
