@@ -29,7 +29,7 @@ button:disabled{opacity:.4}
 <div id="live" class="stage"><video id="cam" playsinline muted></video><canvas id="over"></canvas><canvas id="crowd"></canvas><div id="count"></div></div>
 <div id="pair">
   <div class="stage"><video id="vid" playsinline muted></video></div>
-  <div class="stage"><canvas id="av"></canvas><canvas id="skel" hidden></canvas></div>
+  <div class="stage"><canvas id="av"></canvas><canvas id="me" hidden></canvas><canvas id="skel" hidden></canvas></div>
 </div>
 <p id="msg" aria-live="polite">Prop your phone upright, then start the camera.</p>
 <div id="trimrow" hidden>End of dance: <span id="endlabel"></span><input id="trim" type="range" min="1000" step="100" style="width:100%;height:36px"></div>
@@ -134,7 +134,47 @@ function open(r){
   r.trimEnd??=r.duration;
   $('trim').max=r.duration;$('trim').value=r.trimEnd;$('endlabel').textContent=(r.trimEnd/1000).toFixed(1)+'s';
   replay();
-  (async()=>{avatar??=await makeAvatar($('av'))})().catch(()=>{$('av').hidden=true;$('skel').hidden=false;say('The 3D avatar could not load. Showing the skeleton.')});
+  (async()=>{avatar??=await makeAvatar($('av'))})().catch(()=>{skelOn=true;panels();say('The 3D avatar could not load. Showing the skeleton.')});
+}
+let me=false,skelOn=false,cutter,cutterLoading,cutTime=-1,hasCut=false;
+const cut=document.createElement('canvas'),maskC=document.createElement('canvas');
+function panels(){$('skel').hidden=!skelOn;$('av').hidden=skelOn||me;$('me').hidden=skelOn||!me}
+async function loadCutter(){
+  const m=await import(V+'/vision_bundle.mjs'),files=await m.FilesetResolver.forVisionTasks(V+'/wasm');
+  cutter=await m.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'},runningMode:'VIDEO',numPoses:1,outputSegmentationMasks:true});
+}
+function drawMe(r){
+  if(!videoURL)return say('“Me” needs the video, so record a new dance.');
+  if(!cutter){cutterLoading??=loadCutter().then(()=>{if(state==='done')replay()}).catch(()=>{cutterLoading=null;say('The cutout tool could not load.')});return say('Loading your cutout…')}
+  const v=$('vid'),c=$('me');
+  if(v.readyState<2||!c.clientWidth)return;
+  if(v.currentTime!==cutTime){
+    cutTime=v.currentTime;
+    const res=cutter.detectForVideo(v,performance.now()),mk=res.segmentationMasks?.[0];
+    hasCut=!!mk;
+    if(mk){
+      const a=mk.getAsFloat32Array();maskC.width=mk.width;maskC.height=mk.height;
+      const g=maskC.getContext('2d'),img=g.createImageData(mk.width,mk.height);
+      for(let i=0;i<a.length;i++)img.data[i*4+3]=Math.max(0,Math.min(1,(a[i]-.35)*3))*255;
+      g.putImageData(img,0,0);
+      cut.width=v.videoWidth;cut.height=v.videoHeight;
+      const x=cut.getContext('2d');x.drawImage(v,0,0);x.globalCompositeOperation='destination-in';x.drawImage(maskC,0,0,cut.width,cut.height);
+    }
+    res.segmentationMasks?.forEach(m=>m.close());
+  }
+  const dpr=Math.min(devicePixelRatio,2),W=c.width=c.clientWidth*dpr,H=c.height=c.clientHeight*dpr,x=c.getContext('2d');
+  const beat=Math.floor(performance.now()/600),top=H*.68;
+  for(let row=0;row<4;row++)for(let i=0;i<10;i++){x.fillStyle=`hsl(${((i*3+row*5+beat*2)%12)*30} 70% ${(i+row+beat)&1?25:42}%)`;x.fillRect(i*W/10+1,top+row*(H-top)/4+1,W/10-2,(H-top)/4-2)}
+  if(!hasCut)return;
+  // size and centre from the typical pose across the dance, so your own movement is kept
+  const med=fn=>{const a=r.frames.filter(f=>f.p&&f.t<=r.trimEnd).map(f=>fn(f.p)).sort((p,q)=>p-q);return a[a.length>>1]};
+  const feet=med(p=>Math.max(p[31][1],p[32][1])),tall=med(p=>Math.max(p[31][1],p[32][1])-p[0][1]),mid=med(p=>(p[23][0]+p[24][0])/2);
+  const size=H*.66/(tall*cut.height),gap=W/(side*2+1.5);
+  for(let k=side;k>=0;k--)for(const d of k?[-1,1]:[0]){
+    const z=size*(1-k*.07);
+    x.save();x.translate(W/2+d*k*gap,H*(.92-k*.04));x.scale(r.mirrored?-z:z,z);
+    x.drawImage(cut,-mid*cut.width,-feet*cut.height);x.restore();
+  }
 }
 let avatar,liveAvatar,monkey=true,side=2;
 async function makeAvatar(canvas){
@@ -259,13 +299,13 @@ function replay(){
   if(hasVideo){v.currentTime=0;v.play()}
   const lost=r.frames.filter(f=>!f.p).length;
   say(`${(r.duration/1000).toFixed(1)}s, ${r.frames.length} pose samples, ${lost} with no body found.`);
-  const end=r.trimEnd;avatar?.reset();
+  const end=r.trimEnd;avatar?.reset();cutTime=-1;
   const tick=()=>{
     const t=hasVideo?v.currentTime*1000:performance.now()-begin;
     let lo=0,hi=r.frames.length-1;
     while(lo<hi){const m=(lo+hi+1)>>1;r.frames[m].t<=t?lo=m:hi=m-1}
     draw($('skel'),r.frames[lo]?.p,r.width,r.height);
-    avatar?.draw(r.frames[lo],r);
+    if(me)drawMe(r);else avatar?.draw(r.frames[lo],r);
     if(t<end&&!(hasVideo&&v.ended))raf=requestAnimationFrame(tick);
     else if(hasVideo)v.pause();
   };
@@ -275,11 +315,14 @@ $('start').onclick=startCamera;
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';$('flip').textContent=facing==='user'?'Use back camera':'Use front camera';if(stream){cancelAnimationFrame(raf);startCamera()}};
 $('rec').onclick=record;
 $('play').onclick=replay;
-$('who').onclick=()=>{monkey=!monkey;$('who').textContent='Avatar: '+(monkey?'monkey':'human');if(state==='done')replay()};
+$('who').onclick=()=>{
+  if(me){me=false;monkey=true}else if(monkey)monkey=false;else{me=true;monkey=true}
+  $('who').textContent='Avatar: '+(me?'me':monkey?'monkey':'human');panels();if(state==='done')replay();
+};
 $('crew').onclick=()=>{side={2:3,3:0,0:2}[side];$('crew').textContent='Dancers each side: '+side;if(state==='done')replay()};
 $('trim').oninput=e=>{routine.trimEnd=+e.target.value;$('endlabel').textContent=(routine.trimEnd/1000).toFixed(1)+'s'};
 $('trim').onchange=replay;
-$('view').onclick=()=>{const s=$('skel').hidden;$('skel').hidden=!s;$('av').hidden=s;$('view').textContent=s?'Show avatar':'Show skeleton'};
+$('view').onclick=()=>{skelOn=!skelOn;$('view').textContent=skelOn?'Show avatar':'Show skeleton';panels()};
 $('again').onclick=toCamera;
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(routine)],{type:'application/json'}));a.download='routine.json';a.click()};
 $('load').onchange=async e=>{
