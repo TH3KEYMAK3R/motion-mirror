@@ -41,6 +41,7 @@ button:disabled{opacity:.4}
   <button id="rec" class="main" hidden>Record</button>
   <button id="play" class="main" hidden>Replay</button>
   <button id="again" hidden>Back to camera</button>
+  <button id="part" hidden>Add a new part</button>
   <button id="view" hidden>Show skeleton</button>
   <button id="save" hidden>Export movement</button>
   <label>Import movement<input id="load" type="file" accept=".json" hidden></label>
@@ -51,7 +52,7 @@ const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32],[15,19],[16,20]];
 let tracker,stream,facing='user',state='idle',frames=[],t0=0,recorder,chunks=[],routine=null,videoURL=null,raf,lastVideoTime=-1;
 const say=t=>$('msg').textContent=t;
-const show=(ids)=>['start','flip','rec','play','again','save','view','trimrow','who','crew'].forEach(i=>$(i).hidden=!ids.includes(i));
+const show=(ids)=>['start','flip','rec','play','again','save','view','trimrow','who','crew','part'].forEach(i=>$(i).hidden=!ids.includes(i));
 
 function draw(canvas,pts,w,h){
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -88,7 +89,7 @@ async function startCamera(){
 function toCamera(){
   cancelAnimationFrame(raf);$('vid').pause();state='live';
   $('live').hidden=false;$('pair').style.display='none';
-  show(['flip','rec','who','crew']);loop();
+  show(['flip','rec','who','crew',...(backing?['part']:[])]);$('part').textContent='Remove backup dance';loop();
   (async()=>{liveAvatar??=await makeAvatar($('crowd'))})().catch(()=>say('The avatars could not load.'));
 }
 function loop(){
@@ -99,11 +100,11 @@ function loop(){
     const pts=pack(r.landmarks[0]);
     draw($('over'),liveAvatar?null:pts,v.videoWidth,v.videoHeight);
     const full=pts&&[0,11,12,23,24,25,26,27,28,31,32].every(i=>pts[i][3]>.65&&inside(pts[i],.02));
-    liveAvatar?.draw({p:pts,world:pack(r.worldLandmarks[0])},{width:v.videoWidth,height:v.videoHeight,mirrored:facing==='user'},true);
+    liveAvatar?.draw({p:pts,world:pack(r.worldLandmarks[0])},{width:v.videoWidth,height:v.videoHeight,mirrored:facing==='user'},true,backing&&{f:frameAt(backing,state==='rec'?now-t0:0),r:backing});
     if(state==='rec'){
       frames.push({t:Math.round(now-t0),p:pts,world:pack(r.worldLandmarks[0])});
       say(`Recording ${((now-t0)/1000).toFixed(1)}s. ${full?'Full body tracked.':'Part of you is hidden.'}`);
-      if(now-t0>60000)stopRec();
+      if(now-t0>(backing?backing.trimEnd:60000))stopRec();
     }else if(state==='live')say(full?'Full body in view. Ready to record.':pts?'Step back until your head and both feet are in view.':'No one detected yet.');
   }
   raf=requestAnimationFrame(loop);
@@ -120,22 +121,26 @@ async function record(){
 }
 function stopRec(){
   state='done';$('rec').textContent='Record';
-  const v=$('cam'),r={app:'motion-mirror',version:1,created:new Date().toISOString(),duration:Math.round(performance.now()-t0),width:v.videoWidth,height:v.videoHeight,mirrored:facing==='user',frames};
+  const v=$('cam'),r={app:'motion-mirror',version:1,created:new Date().toISOString(),duration:Math.round(performance.now()-t0),width:v.videoWidth,height:v.videoHeight,mirrored:facing==='user',frames,backing};
   const finish=()=>{if(chunks.length)videoURL=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType}));open(r)};
   if(recorder){recorder.onstop=finish;recorder.stop()}else finish();
 }
 function open(r){
   cancelAnimationFrame(raf);routine=r;state='done';
+  $('part').textContent='Add a new part';
+  if(r.backing&&me){me=false;$('who').textContent='Avatar: monkey';panels()}
   $('live').hidden=true;$('pair').style.display='grid';
   $('vid').parentElement.hidden=!videoURL;
   $('vid').src=videoURL||'';
   for(const e of[$('vid'),$('skel')])e.classList.toggle('mirror',r.mirrored);
-  show(['who','crew','play','save','view','trimrow',...(stream?['again']:['start'])]);
+  show(['part','who','crew','play','save','view','trimrow',...(stream?['again']:['start'])]);
   r.trimEnd??=r.duration;
   $('trim').max=r.duration;$('trim').value=r.trimEnd;$('endlabel').textContent=(r.trimEnd/1000).toFixed(1)+'s';
   replay();
   (async()=>{avatar??=await makeAvatar($('av'))})().catch(()=>{skelOn=true;panels();say('The 3D avatar could not load. Showing the skeleton.')});
 }
+let backing=null;
+const frameAt=(r,t)=>{let lo=0,hi=r.frames.length-1;while(lo<hi){const m=(lo+hi+1)>>1;r.frames[m].t<=t?lo=m:hi=m-1}return r.frames[lo]};
 let me=false,skelOn=false,cutter,cutterLoading,cutTime=-1,hasCut=false;
 const cut=document.createElement('canvas'),maskC=document.createElement('canvas');
 function panels(){$('skel').hidden=!skelOn;$('av').hidden=skelOn||me;$('me').hidden=skelOn||!me}
@@ -221,10 +226,12 @@ async function makeAvatar(canvas){
   const copies=Array.from({length:6},()=>{const c=body.clone();scene.add(c);return c});
   const sync=(a,b)=>{b.position.copy(a.position);b.quaternion.copy(a.quaternion);b.visible=a.visible;b.scale.copy(a.scale);if(a.isMesh)b.material=a.material;a.children.forEach((c,i)=>sync(c,b.children[i]))};
   const humanMats=bones.map(b=>b[4]),apeMats=bones.map(([c])=>/^(chest|sh|el)/.test(c)?hoodie:/^(hp|kn)/.test(c)?shorts:/^to/.test(c)?red:fur);
-  const dirs={};let last=null,shift=0;
+  let dirs={},shift=0,last=null;const st=[{dirs:{},shift:0},{dirs:{},shift:0}];
   const up=new T.Vector3(0,1,0);
-  return{reset(){for(const k in dirs)delete dirs[k];last=null;shift=0},
-  draw(f,r,live){
+  return{reset(){for(const q of st){q.dirs={};q.shift=0}last=null},
+  draw(f,r,live,back,part){
+    if(back)this.draw(back.f,back.r,live,null,1);
+    const S=st[part?1:0];dirs=S.dirs;shift=S.shift;
     const c=canvas,w=c.clientWidth,h=c.clientHeight;
     if(!w||!h)return;
     if(last!==w+'x'+h){renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();last=w+'x'+h}
@@ -242,6 +249,7 @@ async function makeAvatar(canvas){
         shift=Math.max(-.8,Math.min(.8,(px(23,0)-.5)*r.width/torso*.48*m));
       }
     }
+    S.shift=shift;
     const pos={hip:new T.Vector3()};
     bones.forEach(([c2,p,len],i)=>{
       const d=dirs[c2],ok=d&&pos[p];
@@ -279,6 +287,7 @@ async function makeAvatar(canvas){
     const far=12.2,half=.315*cam.aspect*far;
     copies.forEach((o,i)=>{
       const k=Math.floor(i/2)+1,dir=i%2?1:-1;
+      if(back)return;
       sync(body,o);o.visible=shown&&k<=side;
       if(live)o.position.set(dir*half*.8,-3.7+(k-1)*1.9+body.position.y,0);
       else o.position.set(shift+dir*k*.68,body.position.y,-k*.55);
@@ -290,7 +299,7 @@ async function makeAvatar(canvas){
       const beat=calm?0:Math.floor(performance.now()/600);
       tiles.forEach(t=>t.material.color.setHSL((((t.userData.k+beat*2)%12+12)%12)/12,.7,(t.userData.k+beat)&1?.22:.38));
     }
-    renderer.render(scene,cam);
+    if(!part)renderer.render(scene,cam);
   }};
 }
 function replay(){
@@ -305,7 +314,7 @@ function replay(){
     let lo=0,hi=r.frames.length-1;
     while(lo<hi){const m=(lo+hi+1)>>1;r.frames[m].t<=t?lo=m:hi=m-1}
     draw($('skel'),r.frames[lo]?.p,r.width,r.height);
-    if(me)drawMe(r);else avatar?.draw(r.frames[lo],r);
+    if(me&&!r.backing)drawMe(r);else avatar?.draw(r.frames[lo],r,false,r.backing&&{f:frameAt(r.backing,t),r:r.backing});
     if(t<end&&!(hasVideo&&v.ended))raf=requestAnimationFrame(tick);
     else if(hasVideo)v.pause();
   };
@@ -315,6 +324,12 @@ $('start').onclick=startCamera;
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';$('flip').textContent=facing==='user'?'Use back camera':'Use front camera';if(stream){cancelAnimationFrame(raf);startCamera()}};
 $('rec').onclick=record;
 $('play').onclick=replay;
+$('part').onclick=()=>{
+  if(state==='live'){backing=null;return toCamera()}
+  if(state!=='done')return;
+  backing={...routine,backing:null};side||=2;$('crew').textContent='Dancers each side: '+side;
+  if(stream)toCamera();else startCamera();
+};
 $('who').onclick=()=>{
   if(me){me=false;monkey=true}else if(monkey)monkey=false;else{me=true;monkey=true}
   $('who').textContent='Avatar: '+(me?'me':monkey?'monkey':'human');panels();if(state==='done')replay();
