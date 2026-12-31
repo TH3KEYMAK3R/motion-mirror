@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Motion Mirror</title>
+<title>GROOV</title>
+<meta name="apple-mobile-web-app-title" content="GROOV">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#1d1233;--panel:#2c1d4a;--ink:#f6f0ff;--hot:#ff5da2;--ok:#62e6d0}
@@ -37,9 +38,35 @@ button.main{--a:#ff6fae;--b:#e0136c;color:#fff;font-size:1.25rem}
 input[type=range]{accent-color:#ff2e88}
 #count{color:#ffd451;text-shadow:0 6px 0 #d62976,0 10px 24px #000}
 </style>
-</head>
+<style>#home{position:fixed;inset:0;z-index:5;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 14px 30px;background:radial-gradient(circle at 15% 0,#7b2ff7aa,transparent 55%),radial-gradient(circle at 100% 40%,#ff2e88aa,transparent 50%),#1a0b33}
+#home>*{max-width:500px;margin-inline:auto}#home h2{font-size:1rem;margin:14px auto 6px}#home button{min-width:90px}#home button.on{--a:#ff6fae;--b:#e0136c;border-color:#ffd451;border-width:4px}</style><style>
+.word{font-weight:700;letter-spacing:5px;background:linear-gradient(90deg,#ffb02e,#ff2e88,#b84dff,#4db8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#bar{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;font-size:1.5rem}.mini{width:34px;height:34px}
+#home{padding-bottom:120px}#home header{text-align:center}#home .mark{width:104px;filter:drop-shadow(0 10px 24px #ff2e8899)}#home header .word{font-size:3.2rem;line-height:1.1}.tag{margin:0;opacity:.8}
+#home section{background:#ffffff12;border:1px solid #ffffff26;border-radius:22px;padding:2px 12px 8px;margin-top:12px;backdrop-filter:blur(10px)}
+#home h2{font-size:.8rem;text-transform:uppercase;letter-spacing:2px;opacity:.75;margin:10px 0}
+#home section button{--a:#4a2d7a;--b:#2b1650;border-width:1px;font-size:.95rem;flex:1 1 40%}#home section [data-k=side] button,#home [data-k=side] button,#home [data-k=secs] button{flex:1 1 25%}
+#home section button.on{--a:#ff6fae;--b:#e0136c;border:3px solid #ffd451}
+.by{text-align:center;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;opacity:.75;margin-top:20px}
+#dock{position:fixed;left:0;right:0;bottom:0;max-width:500px;padding:24px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#1a0b33 45%)}
+#go{min-height:60px;font-size:1.4rem;animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{filter:brightness(1.18)}}
+#rec,#play,#start{flex-basis:100%;order:-1;min-height:56px}
+#splash{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#4a1f8a,#12061f 70%);animation:gone .5s 1.6s forwards}
+#splash .mark{width:150px;animation:pop .8s cubic-bezier(.2,1.8,.4,1) both}#splash .word{font-size:3.4rem;margin-top:14px}#splash .by{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom))}
+@keyframes pop{from{transform:scale(.3) rotate(-25deg);opacity:0}}@keyframes gone{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#go,#splash .mark{animation:none}}
+</style></head>
 <body>
-<h1>Motion Mirror</h1>
+<div id="splash"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ffb02e"/><stop offset=".45" stop-color="#ff2e88"/><stop offset="1" stop-color="#6a3cff"/></linearGradient></defs><rect width="120" height="120" rx="30" fill="url(#g1)"/><path d="M8 34Q60 2 112 30V30Q112 8 90 8H30Q8 8 8 34Z" fill="#fff" opacity=".22"/><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M87 35A37 37 0 1 0 97 62H66" stroke-width="12"/><path d="M75 47A20 20 0 1 0 78 72" stroke-width="5" opacity=".65"/></g><circle cx="60" cy="61" r="6" fill="#fff"/></svg><div class="word">GROOV</div><p class="by">Published by <b>DMK Corporations</b></p></div>
+<div id="home"><header><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="g2" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ffb02e"/><stop offset=".45" stop-color="#ff2e88"/><stop offset="1" stop-color="#6a3cff"/></linearGradient></defs><rect width="120" height="120" rx="30" fill="url(#g2)"/><path d="M8 34Q60 2 112 30V30Q112 8 90 8H30Q8 8 8 34Z" fill="#fff" opacity=".22"/><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M87 35A37 37 0 1 0 97 62H66" stroke-width="12"/><path d="M75 47A20 20 0 1 0 78 72" stroke-width="5" opacity=".65"/></g><circle cx="60" cy="61" r="6" fill="#fff"/></svg><div class="word">GROOV</div><p class="tag">Your moves. Your crew.</p></header>
+<section><h2>Choose your dancer</h2><div class="row" data-k="look"></div></section>
+<section><h2>Crew size</h2><div class="row" data-k="side"></div></section>
+<section><h2>Stage · on replay</h2><div class="row" data-k="theme"></div></section>
+<section><h2>Countdown</h2><div class="row" data-k="secs"></div></section>
+<section><h2>Camera</h2><div class="row" data-k="facing"></div></section>
+<p class="by">Published by <b>DMK Corporations</b></p>
+<div id="dock" class="row"><button id="go" class="main">▶ Start dancing</button><button id="resume" hidden>Back to my replay</button></div></div>
+<div id="bar"><svg class="mini" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="g3" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ffb02e"/><stop offset=".45" stop-color="#ff2e88"/><stop offset="1" stop-color="#6a3cff"/></linearGradient></defs><rect width="120" height="120" rx="30" fill="url(#g3)"/><path d="M8 34Q60 2 112 30V30Q112 8 90 8H30Q8 8 8 34Z" fill="#fff" opacity=".22"/><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M87 35A37 37 0 1 0 97 62H66" stroke-width="12"/><path d="M75 47A20 20 0 1 0 78 72" stroke-width="5" opacity=".65"/></g><circle cx="60" cy="61" r="6" fill="#fff"/></svg><span class="word">GROOV</span></div>
 <div id="live" class="stage"><video id="cam" playsinline muted></video><canvas id="over"></canvas><canvas id="crowd"></canvas><div id="count"></div></div>
 <div id="pair">
   <div class="stage"><video id="vid" playsinline muted></video></div>
@@ -48,17 +75,18 @@ input[type=range]{accent-color:#ff2e88}
 <p id="msg" aria-live="polite">Prop your phone upright, then start the camera.</p>
 <div id="trimrow" hidden>End of dance: <span id="endlabel"></span><input id="trim" type="range" min="1000" step="100" style="width:100%;height:36px"></div>
 <div class="row">
+  <button id="menu">Home</button>
   <button id="who">Avatar: stickman</button>
   <button id="crew">Dancers each side: 2</button>
   <button id="start" class="main">Start camera</button>
   <button id="flip">Use back camera</button>
-  <button id="rec" class="main" hidden>Record</button>
+  <button id="rec" class="main" hidden>● Record</button>
   <button id="play" class="main" hidden>Replay</button>
   <button id="again" hidden>Back to camera</button>
   <button id="part" hidden>Add a new part</button>
   <button id="view" hidden>Show skeleton</button>
-  <button id="save" hidden>Export movement</button>
-  <label>Import movement<input id="load" type="file" accept=".json" hidden></label>
+  <button id="save" hidden>Save dance</button>
+  <label>Load dance<input id="load" type="file" accept=".json" hidden></label>
 </div>
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -101,7 +129,7 @@ async function startCamera(){
   $('start').disabled=false;
 }
 function toCamera(){
-  cancelAnimationFrame(raf);$('vid').pause();state='live';
+  cancelAnimationFrame(raf);$('vid').pause();vid2.pause();state='live';
   $('live').hidden=false;$('pair').style.display='none';
   show(['flip','rec','who','crew',...(backing?['part']:[])]);$('part').textContent='Remove backup dance';loop();
   (async()=>{liveAvatar??=await makeAvatar($('crowd'))})().catch(()=>say('The avatars could not load.'));
@@ -126,15 +154,15 @@ function loop(){
 async function record(){
   if(state==='rec')return stopRec();
   state='count';$('rec').disabled=true;$('flip').hidden=true;
-  for(let i=5;i>0;i--){$('count').textContent=i;say('Get into position…');await new Promise(r=>setTimeout(r,1000))}
+  for(let i=secs;i>0;i--){$('count').textContent=i;say('Get into position…');await new Promise(r=>setTimeout(r,1000))}
   $('count').textContent='';$('rec').disabled=false;
   frames=[];chunks=[];recorder=null;
-  if(videoURL)URL.revokeObjectURL(videoURL);videoURL=null;
+  if(videoURL&&videoURL!==backing?.url)URL.revokeObjectURL(videoURL);videoURL=null;
   if(window.MediaRecorder){recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>chunks.push(e.data);recorder.start()}
-  t0=performance.now();state='rec';$('rec').textContent='Stop';
+  t0=performance.now();state='rec';$('rec').textContent='■ Stop';
 }
 function stopRec(){
-  state='done';$('rec').textContent='Record';
+  state='done';$('rec').textContent='● Record';
   const v=$('cam'),r={app:'motion-mirror',version:1,created:new Date().toISOString(),duration:Math.round(performance.now()-t0),width:v.videoWidth,height:v.videoHeight,mirrored:facing==='user',frames,backing};
   const finish=()=>{if(chunks.length)videoURL=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType}));open(r)};
   if(recorder){recorder.onstop=finish;recorder.stop()}else finish();
@@ -142,7 +170,8 @@ function stopRec(){
 function open(r){
   cancelAnimationFrame(raf);routine=r;state='done';
   $('part').textContent='Add a new part';
-  if(r.backing&&me){me=false;$('who').textContent='Avatar: monkey';panels()}
+  if(r.backing?.url)vid2.src=r.backing.url;
+  slots.forEach(q=>q.has=false);
   $('live').hidden=true;$('pair').style.display='grid';
   $('vid').parentElement.hidden=!videoURL;
   $('vid').src=videoURL||'';
@@ -155,44 +184,72 @@ function open(r){
 }
 let backing=null;
 const frameAt=(r,t)=>{let lo=0,hi=r.frames.length-1;while(lo<hi){const m=(lo+hi+1)>>1;r.frames[m].t<=t?lo=m:hi=m-1}return r.frames[lo]};
+let theme='city',secs=5;
+const sceneCache={};
+function scenery(n){
+  if(sceneCache[n])return sceneCache[n];
+  const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');
+  const fill=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},dot=(col,x,y,r)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+  const l=g.createLinearGradient(0,0,0,720);
+  ({city:['#05021a','#2a0a55','#ff8a4c'],space:['#000008','#0b0b30','#3a1670'],beach:['#2b2a72','#ff5e7e','#ffc15e'],jungle:['#03140f','#0c4a32','#7ec96b']})[n].forEach((col,i)=>l.addColorStop(i/2,col));
+  fill(l,0,0,1024,1024);
+  if(n==='space'){for(let i=0;i<500;i++)fill('#fff',(i*397)%1024,(i*211)%720,i%9?2:4,i%9?2:4);dot('#e8774a',760,230,110);dot('#cfd8ff',230,400,45)}
+  if(n==='beach'){dot('#fff1a8',512,560,150);fill('#1c6f9e',0,610,1024,414);for(let i=0;i<60;i++)fill('#ffd9a0',(i*173)%1000,620+(i*31)%90,50,3);
+    for(const x of[130,890]){fill('#1b0f22',x-10,330,20,400);for(let a=0;a<7;a++){g.strokeStyle='#1b0f22';g.lineWidth=18;g.beginPath();g.moveTo(x,335);g.quadraticCurveTo(x+Math.cos(a)*90,270+Math.sin(a)*40,x+Math.cos(a)*170,350+Math.sin(a)*90);g.stroke()}}}
+  if(n==='jungle'){for(let i=0;i<240;i++){const x=(i*137)%1024;dot(['#0e3b25','#155c34','#092818'][i%3],x,i%2?(i*53)%230:640+(i*29)%130,30+i%40)}for(let x=60;x<1024;x+=190)fill('#062015',x,0,14,300+(x%170))}
+  if(n==='city')for(let x=0,i=0;x<1024;i++){const w=45+(i*37)%50,h=90+(i*83)%200;fill('#12072b',x,720-h,w,h+304);
+    for(let y=735-h;y<700;y+=18)for(let a=x+7;a<x+w-8;a+=13)if((a*7+y*3)%11<4)fill((a+y)%3?'#ffd66b':'#5ef0ff',a,y,5,8);x+=w+4}
+  return sceneCache[n]=c;
+}
 let liveTick=0,stick=true,me=false,skelOn=false,cutter,cutterLoading,cutTime=-1,hasCut=false;
 const cut=document.createElement('canvas'),maskC=document.createElement('canvas');
 function panels(){$('skel').hidden=!skelOn;$('av').hidden=skelOn||me;$('me').hidden=skelOn||!me}
 async function loadCutter(){
   const m=await import(V+'/vision_bundle.mjs'),files=await m.FilesetResolver.forVisionTasks(V+'/wasm');
-  cutter=await m.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'},runningMode:'VIDEO',numPoses:1,outputSegmentationMasks:true});
+  cutter=await m.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'},runningMode:'IMAGE',numPoses:1,outputSegmentationMasks:true});
+}
+const vid2=document.createElement('video');vid2.muted=true;vid2.playsInline=true;
+vid2.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.append(vid2);
+const slots=[0,1].map(()=>({cut:document.createElement('canvas'),mask:document.createElement('canvas'),time:-1,has:false}));
+let turn=0;
+function cutOut(v,q){
+  if(v.readyState<2||v.currentTime===q.time)return;
+  q.time=v.currentTime;
+  const res=cutter.detect(v),mk=res.segmentationMasks?.[0];
+  if(mk){
+    const a=mk.getAsFloat32Array();q.mask.width=mk.width;q.mask.height=mk.height;
+    const g=q.mask.getContext('2d'),img=g.createImageData(mk.width,mk.height);
+    for(let i=0;i<a.length;i++)img.data[i*4+3]=Math.max(0,Math.min(1,(a[i]-.35)*3))*255;
+    g.putImageData(img,0,0);
+    q.cut.width=v.videoWidth;q.cut.height=v.videoHeight;
+    const x=q.cut.getContext('2d');x.drawImage(v,0,0);x.globalCompositeOperation='destination-in';x.drawImage(q.mask,0,0,q.cut.width,q.cut.height);
+    q.has=true;
+  }
+  res.segmentationMasks?.forEach(m=>m.close());
 }
 function drawMe(r){
   if(!videoURL)return say('“Me” needs the video, so record a new dance.');
   if(!cutter){cutterLoading??=loadCutter().then(()=>{if(state==='done')replay()}).catch(()=>{cutterLoading=null;say('The cutout tool could not load.')});return say('Loading your cutout…')}
-  const v=$('vid'),c=$('me');
-  if(v.readyState<2||!c.clientWidth)return;
-  if(v.currentTime!==cutTime){
-    cutTime=v.currentTime;
-    const res=cutter.detectForVideo(v,performance.now()),mk=res.segmentationMasks?.[0];
-    hasCut=!!mk;
-    if(mk){
-      const a=mk.getAsFloat32Array();maskC.width=mk.width;maskC.height=mk.height;
-      const g=maskC.getContext('2d'),img=g.createImageData(mk.width,mk.height);
-      for(let i=0;i<a.length;i++)img.data[i*4+3]=Math.max(0,Math.min(1,(a[i]-.35)*3))*255;
-      g.putImageData(img,0,0);
-      cut.width=v.videoWidth;cut.height=v.videoHeight;
-      const x=cut.getContext('2d');x.drawImage(v,0,0);x.globalCompositeOperation='destination-in';x.drawImage(maskC,0,0,cut.width,cut.height);
-    }
-    res.segmentationMasks?.forEach(m=>m.close());
-  }
+  const c=$('me');
+  if(!c.clientWidth)return;
+  const two=!!r.backing?.url;
+  // one cutout per frame, taking turns when there are two videos, to spare the phone
+  if(two&&turn++%2)cutOut(vid2,slots[1]);else cutOut($('vid'),slots[0]);
   const dpr=Math.min(devicePixelRatio,2),W=c.width=c.clientWidth*dpr,H=c.height=c.clientHeight*dpr,x=c.getContext('2d');
-  const beat=Math.floor(performance.now()/600),top=H*.68;
+  const beat=Math.floor(performance.now()/600),top=H*.68,sz=Math.max(W,H);
+  x.fillStyle='#05021a';x.fillRect(0,0,W,H);x.drawImage(scenery(theme),(W-sz)/2,top-sz*.7,sz,sz);
   for(let row=0;row<4;row++)for(let i=0;i<10;i++){x.fillStyle=`hsl(${((i*3+row*5+beat*2)%12)*30} 70% ${(i+row+beat)&1?25:42}%)`;x.fillRect(i*W/10+1,top+row*(H-top)/4+1,W/10-2,(H-top)/4-2)}
-  if(!hasCut)return;
-  // size and centre from the typical pose across the dance, so your own movement is kept
-  const med=fn=>{const a=r.frames.filter(f=>f.p&&f.t<=r.trimEnd).map(f=>fn(f.p)).sort((p,q)=>p-q);return a[a.length>>1]};
-  const feet=med(p=>Math.max(p[31][1],p[32][1])),tall=med(p=>Math.max(p[31][1],p[32][1])-p[0][1]),mid=med(p=>(p[23][0]+p[24][0])/2);
-  const size=H*.66/(tall*cut.height),gap=W/(side*2+1.5);
+  const stats=rt=>{
+    const med=fn=>{const a=rt.frames.filter(f=>f.p&&f.t<=rt.trimEnd).map(f=>fn(f.p)).sort((p,q)=>p-q);return a[a.length>>1]};
+    return{feet:med(p=>Math.max(p[31][1],p[32][1])),tall:med(p=>Math.max(p[31][1],p[32][1])-p[0][1]),mid:med(p=>(p[23][0]+p[24][0])/2)};
+  };
+  const own=stats(r),other=two?stats(r.backing):own,gap=W/(side*2+1.5);
   for(let k=side;k>=0;k--)for(const d of k?[-1,1]:[0]){
-    const z=size*(1-k*.07);
-    x.save();x.translate(W/2+d*k*gap,H*(.92-k*.04));x.scale(r.mirrored?-z:z,z);
-    x.drawImage(cut,-mid*cut.width,-feet*cut.height);x.restore();
+    const back=two&&k>0,q=slots[back?1:0],m=back?other:own,rt=back?r.backing:r;
+    if(!q.has)continue;
+    const z=H*.66/(m.tall*q.cut.height)*(1-k*.07);
+    x.save();x.translate(W/2+d*k*gap,H*(.92-k*.04));x.scale(rt.mirrored?-z:z,z);
+    x.drawImage(q.cut,-m.mid*q.cut.width,-m.feet*q.cut.height);x.restore();
   }
 }
 let avatar,liveAvatar,monkey=false,side=2;
@@ -252,15 +309,9 @@ async function makeAvatar(canvas){
   const back=new T.Group();scene.add(back);
   const add=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);back.add(o);return o};
   const glow=(c,o=1)=>new T.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,blending:o<1?T.AdditiveBlending:T.NormalBlending,depthWrite:o===1,side:T.DoubleSide});
-  const sky=paint(1024,1024,g=>{
-    g.fillStyle=grad(g,720,['#05021a','#2a0a55','#b3247a','#ff8a4c']);g.fillRect(0,0,1024,1024);
-    g.fillStyle='#fff';for(let i=0;i<220;i++)g.fillRect((i*397)%1024,(i*211)%380,2,2);
-    g.fillStyle=grad(g,700,['#fff3a0','#ff5da2']);g.beginPath();g.arc(512,610,170,0,7);g.fill();
-    for(let x=0,i=0;x<1024;i++){const w=45+(i*37)%50,h=90+(i*83)%200;g.fillStyle='#12072b';g.fillRect(x,720-h,w,h+304);
-      for(let y=735-h;y<700;y+=18)for(let a=x+7;a<x+w-8;a+=13)if((a*7+y*3)%11<4){g.fillStyle=(a+y)%3?'#ffd66b':'#5ef0ff';g.fillRect(a,y,5,8)}
-      x+=w+4}});
-  add(new T.PlaneGeometry(18,18),new T.MeshBasicMaterial({map:sky,color:0x55506a}),0,3.6,-6);
-  [[1.9,0xff2fa0],[2.3,0x20d8ff]].forEach(([r,c])=>add(new T.TorusGeometry(r,.035,8,90),glow(c),0,1.1,-4.5));
+  const skies={},skyFor=n=>skies[n]??=new T.CanvasTexture(scenery(n));let shownTheme=theme;
+  const wall=add(new T.PlaneGeometry(18,18),new T.MeshBasicMaterial({map:skyFor(theme),color:0x77728a}),0,3.6,-6);wall.material.map.colorSpace=T.SRGBColorSpace;
+  const rings=[[1.9,0xff2fa0],[2.3,0x20d8ff]].map(([r,c])=>add(new T.TorusGeometry(r,.035,8,90),glow(c),0,1.1,-4.5));
   const disco=add(new T.IcosahedronGeometry(.34,3),new T.MeshStandardMaterial({metalness:1,roughness:.05,flatShading:true}),0,2.75,-2.5);
   const beams=[-2.4,-.9,.9,2.4].map((x,i)=>{const geo=new T.ConeGeometry(.6,4.6,32,1,true);geo.translate(0,-2.3,0);return add(geo,glow(i%2?0x20d8ff:0xff2fa0,.05),x,4,-2.8)});
   for(const x of[-2.3,2.3]){add(new T.BoxGeometry(.8,1.5,.5),new T.MeshStandardMaterial({color:0x111118,roughness:.35}),x,.75,-3.2);
@@ -341,6 +392,8 @@ async function makeAvatar(canvas){
       else o.position.set(shift+dir*k*.95,body.position.y,-k*.7);
     });
     floor.visible=back.visible=!live;
+    if(shownTheme!==theme){shownTheme=theme;wall.material.map=skyFor(theme);wall.material.map.colorSpace=T.SRGBColorSpace}
+    rings.forEach(o=>o.visible=theme==='city');
     const now=calm?0:performance.now()/1000;
     disco.rotation.y=now*.6;beams.forEach((b,i)=>b.rotation.z=Math.sin(now*.8+i*1.7)*.35);
     if(live){cam.position.set(0,0,far);cam.lookAt(0,0,0)}
@@ -360,26 +413,50 @@ function replay(){
   if(hasVideo){v.currentTime=0;v.play()}
   const lost=r.frames.filter(f=>!f.p).length;
   say(`${(r.duration/1000).toFixed(1)}s, ${r.frames.length} pose samples, ${lost} with no body found.`);
-  const end=r.trimEnd;avatar?.reset();cutTime=-1;
+  const end=r.trimEnd;avatar?.reset();slots.forEach(q=>q.time=-1);
+  if(r.backing?.url){vid2.currentTime=0;vid2.play().catch(()=>{})}
   const tick=()=>{
     const t=hasVideo?v.currentTime*1000:performance.now()-begin;
     let lo=0,hi=r.frames.length-1;
     while(lo<hi){const m=(lo+hi+1)>>1;r.frames[m].t<=t?lo=m:hi=m-1}
     draw($('skel'),r.frames[lo]?.p,r.width,r.height);
-    if(me&&!r.backing)drawMe(r);else avatar?.draw(r.frames[lo],r,false,r.backing&&{f:frameAt(r.backing,t),r:r.backing});
-    if(t<end&&!(hasVideo&&v.ended))raf=requestAnimationFrame(tick);
-    else if(hasVideo)v.pause();
+    if(me)drawMe(r);else avatar?.draw(r.frames[lo],r,false,r.backing&&{f:frameAt(r.backing,t),r:r.backing});
+    const age=performance.now()-begin;
+    if(age<1500||(t<end&&!(hasVideo&&v.ended)&&age<end+5000))raf=requestAnimationFrame(tick);
+    else{if(hasVideo)v.pause();vid2.pause()}
   };
   tick();
 }
 $('start').onclick=startCamera;
+const MENU={look:[['stick','✨ Stickman'],['monkey','🐵 Monkey'],['human','🕺 Human'],['me','🤳 Me']],side:[[0,'Solo'],[2,'2'],[3,'3']],
+  theme:[['city','🌃 Neon city'],['space','🪐 Space'],['beach','🌅 Beach'],['jungle','🌴 Jungle']],secs:[[3,'3s'],[5,'5s'],[10,'10s']],facing:[['user','Front'],['environment','Back']]};
+const look=()=>stick?'stick':me?'me':monkey?'monkey':'human';
+function labels(){
+  $('who').textContent='Avatar: '+(stick?'stickman':look());$('crew').textContent='Dancers each side: '+side;
+  $('flip').textContent=facing==='user'?'Use back camera':'Use front camera';
+  const now={look:look(),side,theme,secs,facing};
+  document.querySelectorAll('#home [data-k]').forEach(row=>{const k=row.dataset.k;row.replaceChildren(...MENU[k].map(([val,name])=>{
+    const b=document.createElement('button');b.textContent=name;b.className=now[k]===val?'on':'';b.onclick=()=>choose(k,val);return b}))});
+}
+function choose(k,v){
+  if(k==='look'){stick=v==='stick';me=v==='me';monkey=v==='monkey'||me;panels()}
+  if(k==='side')side=v;if(k==='theme')theme=v;if(k==='secs')secs=v;
+  if(k==='facing'&&v!==facing){facing=v;stream?.getTracks().forEach(t=>t.stop());stream=null}
+  labels();
+}
+$('menu').onclick=()=>{
+  if(state==='rec'||state==='count')return say('Stop recording first.');
+  cancelAnimationFrame(raf);$('vid').pause();vid2.pause();labels();$('resume').hidden=state!=='done';$('home').hidden=false;scrollTo(0,0);
+};
+$('resume').onclick=()=>{$('home').hidden=true;replay()};
+$('go').onclick=()=>{$('home').hidden=true;stream&&tracker?toCamera():startCamera()};
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';$('flip').textContent=facing==='user'?'Use back camera':'Use front camera';if(stream){cancelAnimationFrame(raf);startCamera()}};
 $('rec').onclick=record;
 $('play').onclick=replay;
 $('part').onclick=()=>{
   if(state==='live'){backing=null;return toCamera()}
   if(state!=='done')return;
-  backing={...routine,backing:null};side||=2;$('crew').textContent='Dancers each side: '+side;
+  backing={...routine,backing:null,url:videoURL};side||=2;$('crew').textContent='Dancers each side: '+side;
   if(stream)toCamera();else startCamera();
 };
 $('who').onclick=()=>{
@@ -391,14 +468,15 @@ $('trim').oninput=e=>{routine.trimEnd=+e.target.value;$('endlabel').textContent=
 $('trim').onchange=replay;
 $('view').onclick=()=>{skelOn=!skelOn;$('view').textContent=skelOn?'Show avatar':'Show skeleton';panels()};
 $('again').onclick=toCamera;
-$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(routine)],{type:'application/json'}));a.download='routine.json';a.click()};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(routine,(k,v)=>k==='url'?undefined:v)],{type:'application/json'}));a.download='groov-dance.json';a.click()};
+labels();
 $('load').onchange=async e=>{
   try{
     const r=JSON.parse(await e.target.files[0].text());
     if(r.app!=='motion-mirror'||!r.frames?.length)throw 0;
     if(state==='rec'||state==='count')return say('Stop recording before importing.');
     videoURL=null;open(r);
-  }catch{say('That file is not a Motion Mirror movement export.')}
+  }catch{say('That file is not a GROOV dance file.')}
   e.target.value='';
 };
 </script>
